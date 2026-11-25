@@ -1,0 +1,4 @@
+# The dashboard is shown on a projector next to light slides, and its charts use a fixed
+# navy palette that is unreadable on a dark background, so the theme is pinned to light.
+[theme]
+base = "light"
