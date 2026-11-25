@@ -177,9 +177,12 @@ effect size. **Fix for any future run: add an explicit anchor for "absent" disti
    or the `AnomalyEvent`, so no model can state it. Tier-C C-scores peak at 3.1 even at
    the ceiling, and ABSORBED scenarios outscore OVERLOAD (4.51 vs 3.27) because "no
    violation" is stateable from the evidence while "line 3 @ 102%" is not.
-2. **Attack class is capped by a binary detector (D27).** `attack_class_correct` peaks at
-   30% and barely improves with capability (8B 4/25, gpt-5.5 5/25). The lever is a
-   multiclass detector, not a bigger model. Reported as a diagnostic, never in CPAS.
+2. **Attack class is capped by a binary detector (D27).** `attack_class_correct` (tier C,
+   25 attack scenarios × 3 personas) ranges from 5/75 to 19/75 across runs, peaking at 25%
+   (qwen3-235b; 40% for a single persona), and does not rise with capability: gpt-5.5 and
+   qwen3.8-27b name the class least (5/75, all data-scientist), because they state that the
+   detector cannot identify it (21 and 38 of 75 by keyword count, vs 1/75 for the 8B). The
+   lever is a multiclass detector, not a bigger model. Reported as a diagnostic, never in CPAS.
 3. **H is not comparable across personas.** It fires only on five grounded fact types, so
    exposure varies by deliverable: data-scientist H=0% in *every* row (its brief asserts
    almost nothing H covers), regulator up to 73%. Comparable *within* a persona across

@@ -5,6 +5,15 @@
 **Timeline assumed:** ~1 term (3–4 months / ~14 weeks)
 **Author of this plan:** working notes, written for someone new to coding — every tool is explained, and every choice states *why*.
 
+> **STATUS (2026-11-16): Phases 0-4 are built, Phase 5 is in progress, one exit criterion is unmet.**
+> The decision log (`docs/decision_log.md`, D1-D51) is the authoritative record of what was
+> built and why; where this plan and the log disagree, the log is right. Sections whose text
+> has been overtaken carry a dated STATUS note like this one, and the original text is kept
+> for the record. Open items: the human check (§7 exit check, §11.5), multiple-comparison
+> handling (§7.7), the reproducible environment file (§8, 5.4) and the written report (§8).
+> The ~14-week timeline below has been exceeded: Phase 0 was closed in 2026-07 and the work
+> continues.
+
 ---
 
 ## 0. How to read this document
@@ -47,9 +56,27 @@ Your proposal's story is: *SHAP flags a feature like "ASDU TypeID 46" → we map
 3. **Familiarity.** It's the de-facto teaching/benchmark case; reviewers recognize it.
 The only reason to switch back to a distribution feeder is if Prof. Kundur specifically wants a *distribution-operator* persona with feeder-level consequences — worth one line of confirmation. IEC-104 itself spans both transmission and distribution substations, so it does not force the choice.
 
+> **STATUS (2026-11-16): the architecture held; the cascading-impact score did not become the differentiator.**
+> Two different things are called "C". **Tier C** (the full system) is the difference maker: it
+> exceeds tier A in all eight rows (`docs/notes/presentation_tables.md`, T1). **Dimension C**
+> (the cascading-impact score, which reason 1 above expected to carry the contribution) is not.
+> It is the lowest-scoring dimension in every row, 2.9 for the ceiling model and 3.0 at best
+> (T2), and it gains least from tier A to tier C: +0.76 points on average, against +1.76 for D,
+> +2.76 for A and +3.30 for R (means over the eight rows of `cpas_scores.json`). The cause is
+> structural: the simulated consequence is in the gold fact sheet the judge grades against, not
+> in the knowledge base or the `AnomalyEvent`, so no synthesizer can state it (T11 #1). The
+> network/physical split and the IP join are as built (D1, D2, D22).
+
 ---
 
 ## 2. Scope decision for a 3–4 month term
+
+> **STATUS (2026-11-16): scope delivered, with these changes.** (1) The evaluation uses **30**
+> scenarios, not 15 (task 4.0, D37). (2) The synthesizer is no longer only a local model: eight
+> rows were run, seven through OpenRouter and `llama3.1:8b` locally (§7.7, D34, D50).
+> (3) `knowledge_base/incident_reports/`, a required row in §2.6, was not authored
+> (`knowledge_base/README.md`). (4) Neither stretch item was attempted; both remain future work
+> (§11.3, §11.9). Trillium was dropped (D34).
 
 You cannot do everything in the proposal in one term. Here is the honest cut:
 
@@ -284,6 +311,20 @@ Turning §2.8's references into KB documents is **not a find-and-replace script 
 
 ## 6. Phase 3 — LightRAG contextualizer + multi-persona synthesizer (Week 6–9)
 
+> **STATUS (2026-11-16): built, with these changes from the tasks below.**
+> - **3.2 retrieval is per persona, not shared.** One shared context block could not carry the
+>   compliance rule and stay within the length budget, so each persona issues its own query
+>   against the same graph (D42, D43; see the §11.1 note). The "retrieve once, reuse 3x"
+>   efficiency claim is given up.
+> - **The device is resolved by table lookup, not by retrieval.** Early runs invented devices
+>   ("RTU-123", D21). The IP-to-device join is now deterministic, from
+>   `knowledge_base/entities.yaml`, and `scripts/seed_graph.py` pre-seeds the graph with those
+>   facts (D22).
+> - **3.3 the synthesizer backend is pluggable** (`CAIE_SYNTH_BACKEND`, D28); the local model
+>   named below is now one row of eight (§7.7).
+> - **3.1b** the graph is viewed with `scripts/view_graph.py` (HTML) and exported for Gephi with
+>   `scripts/export_gephi.py`; figures are in `docs/figures/`.
+
 **Goal:** feed the anomaly-event JSON in, get three role-specific narratives out.
 
 ### Tools
@@ -306,6 +347,21 @@ Turning §2.8's references into KB documents is **not a find-and-replace script 
 ---
 
 ## 7. Phase 4 — CPAS evaluation harness (Week 9–11)
+
+> **STATUS (2026-11-16): harness built and run on eight rows; the exit check is NOT met.**
+> - **Scenarios:** 30, not 15 (4.0, D37): 19 physical, 6 cyber, 5 noise. Only one of the five
+>   noise scenarios is a real false positive; the other four are true negatives (T11 #4), so
+>   task 4.1's "5 false positives" was not achieved.
+> - **Formula (4.3):** H is subtracted, not multiplied:
+>   `CPAS = 0.30 D + 0.25 C + 0.25 A + 0.20 R - 2.0 H` (D30; `experiments/scenarios/cpas_protocol.md`).
+> - **Rubric and gold corrections after the first baseline:** D39, D46 (a detection establishes
+>   an attempt, not a compromise), D47 (CIP asset classes added to the device table).
+> - **Results layout:** one folder per run, `experiments/results/<backend-model>/`, holding the
+>   270 narratives, `manifest.json` and `cpas_scores.json` (D38).
+> - **Judge:** `claude-opus-5`, blinded, 3 repeats, median, as §7.6 specifies. A judge-swap check
+>   found the tier ordering robust and the effect size judge-dependent (D48).
+> - **Not done:** the human spot-check. §7.6 #7 says to do it before the full run; the full run
+>   came first and both human sheets are still blank (see the §11.5 note).
 
 **Goal:** quantify whether the full system beats the two baselines.
 
@@ -384,6 +440,20 @@ Section 7 already covers the circularity problem (judge ≠ synthesizer family).
 
 Replaces §7.5. Full rationale and constraints in decision log **D34**.
 
+> **STATUS (2026-11-16): executed, and extended beyond the text below.** Eight synthesizer rows
+> were run: the closed ceiling (`gpt-5.5`), six open-weight rows via OpenRouter, and
+> `llama3.1:8b` on local Ollama as the anchor. Tier C exceeds tier A in every row
+> (`docs/notes/presentation_tables.md`, T1). Added after this section was written: the output
+> token ceiling was raised from 4,000 to 16,000 for all rows (D49); two 2026 open-weight models
+> were added, and the best open model scores 3.76 against the ceiling's 3.95, a gap the study
+> cannot resolve (D50); capability is reported against weight-release date (D51). The
+> vendor-independence rule is enforced in `src/caie/evaluation/judge.py`. Still open against the
+> constraints below:
+> 1. **Multiple-comparison handling is not implemented.** The eight Wilcoxon tests in T1 are
+>    reported uncorrected. Each is below 0.0001, so a correction would not change the tier
+>    conclusion, but the constraint as written is unmet.
+> 2. **CIP-005 is still not held** in `references/source_library/standards/` (only CIP-008-6).
+
 **The three acts.**
 1. **Ceiling run.** One frontier closed-weights synthesizer via API. Establishes that CPAS A<B<C is attainable *at all*, separating "framework broken" from "model too weak".
 2. **The pivot.** OT deployment constraints make a hosted-inference dependency unsafe for critical infrastructure — so the ceiling model is not deployable, and the question becomes what survives the constraint.
@@ -403,6 +473,18 @@ Replaces §7.5. Full rationale and constraints in decision log **D34**.
 ---
 
 ## 8. Phase 5 — Analysis, write-up, limitations (Week 11–14)
+
+> **STATUS (2026-11-16): in progress.**
+> - **5.1, 5.2:** results and limitations exist as tables T0-T11 in
+>   `docs/notes/presentation_tables.md` (T1-T6 regenerate from the stored scores with
+>   `scripts/make_presentation_tables.py`). No written report draft is in the repo.
+> - **5.3:** figures are in `docs/figures/`. A presentation deck (kept outside the repo) and a
+>   demo video (`docs/demo/`, not committed) have been made.
+> - **5.4:** not done. `environment.yml` on `main` is still an export of the Mac `base`
+>   environment, so task 0.1's `conda env create -f environment.yml` does not create `xai`. A
+>   portable replacement is on the GitHub branch `fix/env-and-gitignore` (2026-11-01), unmerged.
+>   That branch predates the 2026-11-13 rewrite of `main`'s history, so its two commits must be
+>   cherry-picked onto `main`, not merged.
 
 - **5.1 Results narrative:** does context close the semantic gap, and for which persona most? `[model: Opus]`
 - **5.2 Limitations (be your own harshest reviewer):** synthetic topology (D/C measure coherence with a fictional grid, not field truth); no domain-expert validation — physics ground truth is simulator-derived (steady-state power flow only; no protection dynamics, no transient stability) and prose docs are paraphrased from public sources, so expert review is stated as follow-on work; real-vs-sim subnet domain shift; small attack-free sample; single-topology scope; judge-model bias mitigated but not eliminated. `[model: Opus]`
@@ -436,6 +518,13 @@ Keep the *contracts* (the anomaly-event JSON schema, the CPAS rubric, the KB fil
 
 ## 10. Immediate next actions (this week)
 
+> **STATUS (2026-11-16): superseded.** The three actions below date from the start of the
+> project: Phase 0 is closed (0.2 descoped, D5) and Phase 1 is built. Current next actions:
+> 1. Complete the blinded pairwise sheet (`scripts/pairwise_eval.py`), then the absolute score
+>    sheet. This is the one unmet exit criterion (§11.5).
+> 2. Cherry-pick the environment fix from `fix/env-and-gitignore` onto `main` (§8, 5.4).
+> 3. Add multiple-comparison handling to the T1 statistics (§7.7), then write the report (§8).
+
 1. Do Phase 0.1–0.2: install Miniconda + VS Code + Ollama, create the `xai` env, re-run the benchmark notebook.
 2. Confirm the Section-1 correction with Prof. Kundur / your mentor — that topology lives in the KG overlay, not the model features. This reframes the contribution and is worth a sign-off before you build.
 3. Come back and I'll help you write the Phase 1 consolidation + SHAP script against the frozen JSON contract.
@@ -445,6 +534,18 @@ Keep the *contracts* (the anomaly-event JSON schema, the CPAS rubric, the KB fil
 ## Appendix A — Agent-executable build spec
 
 This appendix restates the phases as concrete deliverables so an AI coding agent (Claude Code) can build each piece without ambiguity. The layer boundaries below are deliberately hard: **each layer is a separate module with a file-based interface**, which is exactly what makes your A/B/C tiers possible — tier A consumes layer-1 output only, tier B consumes layers 1–2, tier C consumes all three. If the layers share in-memory state instead of files, you can't ablate them.
+
+> **STATUS (2026-11-16): every path named in A1-A4 exists. Differences from the tables below:**
+> - **A2:** consequences are stored as `experiments/scenarios/consequence_library.json` plus four
+>   `consequences_RTU-<n>.json` files, not one file per scenario (D37).
+> - **A3:** retrieval returns one context block per persona (D43). The "run twice, identical
+>   output" check holds only for the local Ollama row; the API rows are not bit-reproducible
+>   (T11 #6).
+> - **A4:** 30 scenarios (`scenario_01` to `scenario_30`), so 270 narratives per run, in one
+>   folder per run (D38). The judge's acceptance check against human scores has not been run.
+> - **Ground rules:** `experiments/results/` and `rag_storage/` are tracked in git on `main`, not
+>   git-ignored. The stored scores are what `scripts/make_presentation_tables.py` reads;
+>   `rag_storage/` is untracked on the unmerged `fix/env-and-gitignore` branch.
 
 **Ground rules for the agent:** activate the `xai` conda env before running anything; never modify files under `data/raw/`; never add IP addresses or topology fields as model training features; all generated artifacts go to `models/`, `rag_storage/`, or `experiments/results/` (git-ignored); every script must be runnable as `python -m caie.<module>` or via `scripts/`, and must fail loudly (raise, don't warn) on missing inputs.
 
@@ -485,6 +586,9 @@ Deliverables are the ★ files in the Section 2.6 manifest (○ files are deferr
 
 ## 11. Future improvements & research extensions
 
+> **The current prioritised list is `docs/future_improvements.md`.** The sections below are the
+> original proposals it links to for detail.
+
 These are deliberately **out of the 3–4 month scope** but documented so the thesis can name them
 as future work and so you can pick them up if ahead. The first two are prioritized because you
 raised them directly; the rest are ranked roughly by research value.
@@ -492,6 +596,18 @@ raised them directly; the rest are ranked roughly by research value.
 ### 11.1 One graph + persona-conditioned retrieval + persona generation (the retrieval ablation)
 
 *See `docs/notes/adr-001-knowledge-graph-persona-architecture.md` for the full decision record.*
+
+> **STATUS (2026-11-16): IMPLEMENTED, no longer future work.** Promoted to required by D42 and
+> built in D43 (2026-08-22): each persona issues its own query against the same graph. The text
+> below is the original proposal, kept for the record. What shipped is simpler than the two-part
+> design described here: three persona queries, with the device join and SHAP evidence acting as
+> the shared core (D40). Still open, and the actual future work for this item:
+> 1. **Measure the cost.** Three retrievals per alert instead of one forfeits the proposal's
+>    "retrieve once, reuse 3x" claim (D43). The latency and token delta has not been timed.
+> 2. **Report the CPAS delta.** D43/D44 measured retrieval content (rule in context 0/30 -> 30/30)
+>    and clock accuracy, not shared-vs-persona retrieval under the current rubric and judge.
+> 3. **Try the two-part variant** (shared core + persona supplement, per-persona LightRAG mode)
+>    if (1) shows the three-query cost matters.
 
 **What the baseline does (Phase 3):** one knowledge graph, one shared retrieval (the Multi-Domain
 Context Block), three persona system prompts. Personalization happens only at generation.
@@ -525,6 +641,19 @@ That turns an architecture opinion into a publishable result: *"does persona-spe
 improve CPAS over a shared context block, and on which dimensions?"*
 
 ### 11.2 Fully open-source, self-hosted model stack (reproducibility + air-gap credibility)
+
+> **STATUS (2026-11-16): PARTLY DONE, by a different route.** The Trillium/vLLM path below was
+> dropped (D34). The synthesis half was run instead as a capability sweep over six open-weight
+> releases via OpenRouter (D34, D50); the best, `qwen3.8-27b` (Apache-2.0), reaches tier-C CPAS
+> 3.76 against the closed ceiling's 3.95, a gap the study cannot resolve (p=0.063, D50). The
+> text below is the original proposal; its model names are out of date. Still open:
+> 1. **Self-host a strong open model.** Only `llama3.1:8b` (Ollama) actually ran locally, and it
+>    fails the threshold (CPAS 2.48, 54% pass). The strong open rows ran through a cloud API, so
+>    "deployable on-prem" is argued from the licence, not demonstrated (D34 "self-hosting honesty").
+> 2. **Open-weight judge.** The judge is still `claude-opus-5`. The judge-swap check (D48) used
+>    other proprietary judges, so the "ordering survives an open judge" study is not done.
+> 3. **Reproducibility.** The API rows are not bit-reproducible because OpenRouter routes across
+>    providers (T11 #6); pinned local weights would fix that.
 
 **What the baseline does:** synthesizer is a local 7–8B model, but the **judge** (and any
 synthesizer escalation) is a proprietary API (Claude/Gemini).
@@ -565,6 +694,17 @@ Impact)** ground truth from steady-state N-1 contingency to real cascade dynamic
 consequence narrative and a stronger claim.
 
 ### 11.5 Human / expert evaluation of CPAS
+
+> **STATUS (2026-11-16): NOT DONE; tooling built, sheets blank.** This is the one unmet exit
+> criterion (T11 #10). Two instruments exist and both are unfilled:
+> - absolute scoring, 20 items on D/C/A/R/H: `experiments/results/human_score_sheet.md` and
+>   `human_scores.csv` (`scripts/make_score_sheet.py`, `scripts/human_score.py`);
+> - blinded pairwise preference, 20 pairs: `pairwise_sheet.md` and `pairwise_choices.csv`
+>   (`scripts/pairwise_eval.py`; `--report` gives agreement with CPAS). It tests the ORDERING
+>   claim and needs no domain calibration, so it is the cheaper one to complete first.
+>
+> Both are designed for the author to fill in. Rating by real operators, data scientists and
+> regulators, as described below, remains future work even once they are complete.
 
 The LLM-as-judge is a *proxy* for human stakeholders. The definitive validation is having real OT
 operators, data scientists, and regulators rate the narratives, and correlating their scores with

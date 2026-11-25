@@ -78,22 +78,22 @@ release-date column.
 
 | persona |  | D | C | A | R | H% | raw | CPAS |
 |---|---|---|---|---|---|---|---|---|
-| operator | 8B | 3.5 | 2.6 | 4.3 | 4.2 | 27% | 3.62 | **3.08** |
+| Operator | 8B | 3.5 | 2.6 | 4.3 | 4.2 | 27% | 3.62 | **3.08** |
 |  | gpt-5.5 | 4.8 | 3.1 | 4.8 | 4.6 | 10% | 4.33 | **4.13** |
-| data_scientist | 8B | 2.7 | 2.2 | 2.4 | 4.5 | 0% | 2.85 | **2.85** |
+| Data scientist | 8B | 2.7 | 2.2 | 2.4 | 4.5 | 0% | 2.85 | **2.85** |
 |  | gpt-5.5 | 4.0 | 3.0 | 2.6 | 5.0 | 0% | 3.61 | **3.61** |
-| regulator | 8B | 3.5 | 2.0 | 3.0 | 3.2 | 73% | 2.96 | **1.49** |
+| Compliance officer | 8B | 3.5 | 2.0 | 3.0 | 3.2 | 73% | 2.96 | **1.49** |
 |  | gpt-5.5 | 4.5 | 2.7 | 4.8 | 4.8 | 3% | 4.18 | **4.11** |
 
 ## T4 — Tier A→B→C by persona (is XAI alone enough?)
 
 | persona | model | A | B | C | A→B | B→C |
 |---|---|---|---|---|---|---|
-| operator | 8B | 1.52 | 1.52 | 3.08 | +0.00 | +1.56 |
+| Operator | 8B | 1.52 | 1.52 | 3.08 | +0.00 | +1.56 |
 |  | gpt-5.5 | 1.55 | 1.48 | 4.13 | -0.07 | +2.65 |
-| data_scientist | 8B | 1.52 | 1.75 | 2.85 | +0.23 | +1.10 |
+| Data scientist | 8B | 1.52 | 1.75 | 2.85 | +0.23 | +1.10 |
 |  | gpt-5.5 | 1.53 | 1.77 | 3.61 | +0.24 | +1.83 |
-| regulator | 8B | 1.49 | 1.49 | 1.49 | +0.00 | +0.00 |
+| Compliance officer | 8B | 1.49 | 1.49 | 1.49 | +0.00 | +0.00 |
 |  | gpt-5.5 | 1.49 | 1.48 | 4.11 | -0.02 | +2.64 |
 
 ## T5 — CPAS by consequence class (tier C)
@@ -138,7 +138,7 @@ every weighting tested.** Note the weights are near-uniform, so they do little
 discriminative work — a plain mean would rank the narratives almost identically. Do not
 claim the weighting encodes a strong theoretical stance; claim the result is robust to it.
 
-**λ, not w, is the consequential parameter.** λ=2 moves regulator CPAS from 2.96 raw to
+**λ, not w, is the consequential parameter.** λ=2 moves compliance-officer CPAS from 2.96 raw to
 1.49 — far more than any weight does. See T6 and `fig5_lambda_sensitivity.png`.
 
 ## T7 — Scenario set composition (n=30)
@@ -261,8 +261,8 @@ qwen3.8-27b's reasoning tokens.
 | # | limitation | evidence |
 |---|---|---|
 | 1 | C dimension structurally capped | consequence not in KB or `AnomalyEvent`; C peaks at 3.1 even at ceiling |
-| 2 | Attack class capped by binary detector | 4/25 (8B) → 5/25 (ceiling); barely moves with capability |
-| 3 | H not comparable across personas | data-scientist H=0% in every row; regulator up to 73% |
+| 2 | Attack class capped by binary detector | gold class named in 5–19 of 75 tier-C attack narratives depending on the run, and not more with capability: gpt-5.5 and qwen3.8-27b name it least (5/75, all data-scientist) because they say the detector cannot identify it (21 and 38 of 75 by keyword count, vs 1 for the 8B) |
+| 3 | H not comparable across personas | data-scientist H=0% in every row; compliance officer up to 73% |
 | 4 | FP stratum is 1 FP + 4 true negatives | constrained model makes no confident FP on this testbed |
 | 5 | CIP asset classes authored, not cited | declared as synthetic overlay in `ip_device_map.md` |
 | 6 | Open-weights rows not bit-reproducible | OpenRouter routes across providers; only local row is deterministic. Measured: identical prompt to qwen3.8-27b used 4,000 vs 1,192 reasoning tokens on two calls |
