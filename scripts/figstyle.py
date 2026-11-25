@@ -67,12 +67,17 @@ def finalize_figure(fig, out_path, formats=("png", "pdf"), dpi: int = 300,
     PNG for slides and the repo README; PDF because a thesis typesets vector art
     without resampling artefacts at print size.
     """
-    out = Path(out_path).with_suffix("")
+    out = Path(out_path)
+    # Strip only a real image extension. A bare with_suffix("") also eats the tail of a
+    # dotted stem, so "model_llama3.1-8b" and "model_llama3.3-70b" both became
+    # "model_llama3" and overwrote each other.
+    if out.suffix.lower() in {".png", ".pdf", ".svg", ".jpg", ".jpeg"}:
+        out = out.with_suffix("")
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.tight_layout(pad=pad)
     written = []
     for fmt in formats:
-        p = out.with_suffix(f".{fmt}")
+        p = out.with_name(f"{out.name}.{fmt}")
         fig.savefig(p, dpi=dpi, format=fmt, bbox_inches="tight",
                     pad_inches=0.05, facecolor="white")
         written.append(p)

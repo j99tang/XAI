@@ -23,6 +23,7 @@ ROWS = [("llama-3.1-8b (API)", "openai-meta-llama-llama-3.1-8b-instruct"),
         ("qwen3.8-27b", "openai-qwen-qwen3.8-27b"),
         ("gpt-5.5 (ceiling)", "openai-openai-gpt-5.5")]
 P = ["operator", "data_scientist", "regulator"]
+from caie import PERSONA_LABEL  # display names; the keys above stay as stored in results
 # Weight-release dates from the OpenRouter model catalogue `created` field (verified
 # 2026-11-09); the two llama-3.1-8b rows share a date because they are the same weights
 # served two ways. Licence/openness checked at each vendor's HuggingFace namespace.
@@ -152,7 +153,7 @@ def main() -> None:
         for i, tag in enumerate((FLOOR, CEIL)):
             rs = pers(tierC(load(tag)), pn)
             rows.append("| " + " | ".join([
-                pn if i == 0 else "", name[tag]]
+                PERSONA_LABEL[pn] if i == 0 else "", name[tag]]
                 + [f"{st.mean(r[d] for r in rs):.1f}" for d in DIMS]
                 + [f'{sum(r["H"] for r in rs)/len(rs):.0%}', f"{st.mean(rawrow(r) for r in rs):.2f}",
                    f'**{st.mean(r["cpas"] for r in rs):.2f}**']) + " |")
@@ -167,7 +168,7 @@ def main() -> None:
             m = {t: st.mean(r["cpas"] for r in rs if r["tier"] == t and r["persona"] == pn)
                  for t in "ABC"}
             rows.append("| " + " | ".join([
-                pn if i == 0 else "", name[tag], f'{m["A"]:.2f}', f'{m["B"]:.2f}', f'{m["C"]:.2f}',
+                PERSONA_LABEL[pn] if i == 0 else "", name[tag], f'{m["A"]:.2f}', f'{m["B"]:.2f}', f'{m["C"]:.2f}',
                 f'{m["B"]-m["A"]:+.2f}', f'{m["C"]-m["B"]:+.2f}']) + " |")
     out += tbl(["persona", "model", "A", "B", "C", "A→B", "B→C"], rows) + [""]
 

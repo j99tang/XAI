@@ -27,6 +27,7 @@ ORDER = [("llama-3.1-8b\n(API)", "openai-meta-llama-llama-3.1-8b-instruct"),
          ("qwen3.8-27b", "openai-qwen-qwen3.8-27b"),
          ("gpt-5.5\n(ceiling)", "openai-openai-gpt-5.5")]
 PERS = ["operator", "data_scientist", "regulator"]
+from caie import PERSONA_LABEL  # display names; the keys above stay as stored in results
 
 D = {}
 for lbl, tag in ORDER:
@@ -80,7 +81,7 @@ for ax, lbl in zip(axes, ["llama3.1:8b\n(local)", "gpt-5.5\n(ceiling)"]):
         ax.bar([j + (i - 1) * w for j in range(len(PERS))],
                [D[lbl]["by_persona"][p][t] for p in PERS], w, label=f"tier {t}")
     ax.set_xticks(range(len(PERS)))
-    ax.set_xticklabels([p.replace("_", "\n") for p in PERS], fontsize=9)
+    ax.set_xticklabels([PERSONA_LABEL[p].replace(" ", "\n") for p in PERS], fontsize=9)
     ax.set_title(lbl.replace("\n", " "), fontsize=10); ax.grid(alpha=.3, axis="y")
 axes[0].set_ylabel("CPAS"); axes[0].set_ylim(0, 5); axes[0].legend(fontsize=8)
 fig.suptitle("Tier ablation by persona: context helps every role, once the model can deliver it",
@@ -89,7 +90,7 @@ fig.tight_layout(); fig.savefig(FIG / "fig3_tier_ablation.png", dpi=180); plt.cl
 
 # fig 4 — the regulator story: context works, then H erases it (at 8B only)
 fig, ax = plt.subplots(figsize=(8, 4.4))
-labs, x = ["operator", "data scientist", "regulator"], range(3)
+labs, x = [PERSONA_LABEL[p] for p in PERS], range(3)
 for off, (lbl, key) in zip((-.2, .2), [("llama3.1:8b", "llama3.1:8b\n(local)"),
                                        ("gpt-5.5", "gpt-5.5\n(ceiling)")]):
     rawv = []
@@ -110,7 +111,7 @@ for off, (lbl, key) in zip((-.2, .2), [("llama3.1:8b", "llama3.1:8b\n(local)"),
             ax.annotate(f"H={v[2]:.0f}%", (i + off, v[0]), ha="center", va="bottom",
                         fontsize=8, color="firebrick")
 ax.set_xticks(list(x)); ax.set_xticklabels(labs); ax.set_ylabel("CPAS"); ax.set_ylim(0, 5)
-ax.set_title("The regulator benefits most from context — and loses most to unreliability\n"
+ax.set_title("The compliance officer benefits most from context — and loses most to unreliability\n"
              "(faded = raw score, solid = after the hallucination penalty)", fontsize=10)
 ax.legend(fontsize=7, ncol=2); ax.grid(alpha=.3, axis="y")
 fig.tight_layout(); fig.savefig(FIG / "fig4_regulator_penalty.png", dpi=180); plt.close(fig)
